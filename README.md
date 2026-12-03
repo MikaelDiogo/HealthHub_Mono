@@ -13,6 +13,7 @@
 
   A branch `evolucao-estrutura` (a padrão do GitHub) tem o mesmo código da etiqueta; o que vem depois dela é só documentação.
 - **Usuários de teste** (criados por `npm run seed`): `medico@healthhub.com`, `enfermeiro@healthhub.com` e `recepcionista@healthhub.com`. **As senhas não estão no repositório**: cada uma vem da variável `SEED_*_SENHA` que você escolhe no seu `.env` (passo 3).
+- **Tempo estimado:** de 10 a 15 minutos. A instalação das dependências dos dois pacotes levou cerca de 2 minutos num clone limpo; o download da imagem do PostgreSQL depende da sua conexão e não foi medido.
 - **Resumo da execução** (detalhes e explicações nos passos 1 a 7 mais abaixo):
 
   ```bash
@@ -293,7 +294,7 @@ Sem `GROQ_API_KEY` o backend sobe normalmente (só avisa no console) e **todo o 
 | Sintoma | Causa e solução |
 |---|---|
 | `npm run seed` termina com "variáveis de ambiente de senha faltando" | Falta alguma de `SEED_MEDICO_SENHA`, `SEED_RECEPCIONISTA_SENHA` ou `SEED_ENFERMEIRO_SENHA` no `HealthHub-BackEnd/.env`. Preencha as três e rode de novo. Se o usuário já existia, o seed não troca a senha já gravada. |
-| `migration:run`, `seed` ou o backend não conectam ao banco, mesmo com `DB_*` preenchidos | A linha `DATABASE_URL` de exemplo do `.env.example` continua ativa e tem prioridade: os campos `DB_*` são ignorados. Apague ou comente a `DATABASE_URL`. |
+| `migration:run`, `seed` ou o backend não conectam ao banco, mesmo com `DB_*` preenchidos (erro `getaddrinfo ENOTFOUND host`) | A linha `DATABASE_URL` de exemplo do `.env.example` continua ativa e tem prioridade: os campos `DB_*` são ignorados. Apague ou comente a `DATABASE_URL`. |
 | `docker compose up -d` falha porque a porta 5433 está em uso | Outro programa usa a 5433. Troque o lado esquerdo de `"5433:5432"` em `HealthHub-BackEnd/docker-compose.yml` (por exemplo `"5434:5432"`) e use o mesmo número em `DB_PORT` no `.env`. |
 | Chat clínico e áudio respondem 503 | `GROQ_API_KEY` vazia ou ausente. Veja "Como obter a chave da Groq". O resto do sistema não depende dela. |
 | Mudei o `.env` e nada mudou | As variáveis só são lidas quando o backend inicia. Pare o backend (Ctrl+C) e rode `npm run dev` de novo. |
