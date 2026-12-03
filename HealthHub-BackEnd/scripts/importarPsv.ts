@@ -1,3 +1,10 @@
+// ARQUIVO LEGADO, NÃO FAZ PARTE DO SISTEMA NEM DA VERIFICAÇÃO DO TCC.
+// Resto de um experimento antigo: importava arquivos .psv (formato do dataset clínico PhysioNet) de `data/training_setA`,
+// pasta que NÃO existe no repositório, criando um paciente por arquivo com CPF = nome do arquivo.
+// Está fora do `package.json` (nenhum `npm run` o chama) e fora do build (o `tsconfig.json` só inclui `src/`).
+// Hoje NÃO executa: importa `src/modules/patients/entities/Pacientes.js` e `.../SinaisVitais.js`, caminhos que deixaram de existir
+// (as entidades estão em `src/modules/*/domain/`), e grava `sexo` como 'Masculino'/'Feminino' (o sistema usa 'M'/'F').
+// Mantido só como registro histórico; a lógica abaixo não foi alterada. Para dados de demonstração use `npm run seed:demo-patients`.
 import "reflect-metadata";
 import fs from 'fs';
 import path from 'path';
