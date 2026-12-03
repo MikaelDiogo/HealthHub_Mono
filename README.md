@@ -298,3 +298,14 @@ Sem `GROQ_API_KEY` o backend sobe normalmente (só avisa no console) e **todo o 
 | Chat clínico e áudio respondem 503 | `GROQ_API_KEY` vazia ou ausente. Veja "Como obter a chave da Groq". O resto do sistema não depende dela. |
 | Mudei o `.env` e nada mudou | As variáveis só são lidas quando o backend inicia. Pare o backend (Ctrl+C) e rode `npm run dev` de novo. |
 | A tela abre, mas as chamadas falham com erro de CORS | Fora de produção o CORS só aceita a tela em `http://localhost` nas portas 3000, 5173, 5174, 5175 ou 4173. Abra `http://localhost:5173` (não `127.0.0.1` nem o IP da máquina). Com `NODE_ENV=production` valem só as origens de `ALLOWED_ORIGINS`. |
+
+---
+
+## Licença
+
+O código do HealthHub é distribuído sob a licença MIT: veja o arquivo [`LICENSE`](LICENSE). Projeto desenvolvido como Trabalho de Conclusão de Curso (ADS, FPO, 2026).
+
+**Materiais de terceiros.** A licença do projeto **não** é afirmada para estes materiais, que seguem as condições de cada fonte:
+
+- A tabela CID-10 em `HealthHub-BackEnd/src/modules/ai/data/cid10/` é do DATASUS / Ministério da Saúde.
+- As 48 vinhetas do benchmark (`benchmark/`) vêm de Levine et al. (2024, *The Lancet Digital Health*).
