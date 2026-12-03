@@ -1,5 +1,34 @@
 # HealthHub
 
+## Para a banca
+
+- **Versão avaliada:** a da etiqueta `tcc-rodada-final-6`. Para abri-la:
+
+  ```bash
+  git clone https://github.com/MikaelDiogo/HealthHub_Mono.git
+  cd HealthHub_Mono
+  git fetch --tags
+  git switch --detach tcc-rodada-final-6
+  ```
+
+  A branch `evolucao-estrutura` (a padrão do GitHub) tem o mesmo código da etiqueta; o que vem depois dela é só documentação.
+- **Usuários de teste** (criados por `npm run seed`): `medico@healthhub.com`, `enfermeiro@healthhub.com` e `recepcionista@healthhub.com`. **As senhas não estão no repositório**: cada uma vem da variável `SEED_*_SENHA` que você escolhe no seu `.env` (passo 3).
+- **Resumo da execução** (detalhes e explicações nos passos 1 a 7 mais abaixo):
+
+  ```bash
+  cd HealthHub-BackEnd && npm ci && cp .env.example .env   # edite o .env: SECRET_KEY, DB_*, SEED_*_SENHA; comente a linha DATABASE_URL
+  docker compose up -d                                     # PostgreSQL na porta 5433
+  npm run migration:run                                    # cria as tabelas
+  npm run seed                                             # cria os 3 usuários
+  npm run dev                                              # terminal 1: API em http://localhost:3001
+  cd ../HealthHub-Project && npm ci                        # terminal 2
+  npm run dev                                              # app em http://localhost:5173
+  ```
+- **Sem chave da Groq tudo funciona, menos a IA** (veja "Como o sistema funciona sem IA" e "Como obter a chave da Groq" no fim desta página).
+- Se algo falhar, veja "Problemas comuns" no fim desta página.
+
+---
+
 Sistema de gestão hospitalar com triagem inteligente para unidades de pequeno e médio porte.
 
 Substitui fichas de papel por um fluxo digital completo: cadastro de pacientes, esteira de cuidado com registro da classificação de risco, registro seriado de sinais vitais, assistente clínico de IA, chat interno em tempo real e histórico de visitas.
@@ -21,7 +50,7 @@ Substitui fichas de papel por um fluxo digital completo: cadastro de pacientes, 
 
 - Node.js 22.12 ou superior (testado em 24.20.0; o piso vem do campo `engines` do Vitest 5, usado em `npm test`)
 - Docker + Docker Compose
-- Conta na [Groq](https://console.groq.com) para obter a `GROQ_API_KEY` (IA clínica e transcrição de áudio)
+- (Opcional) Conta na [Groq](https://console.groq.com) para obter a `GROQ_API_KEY` (IA clínica e transcrição de áudio). Sem ela tudo funciona, menos a IA
 
 ### 2. Clonar e instalar
 
@@ -168,7 +197,7 @@ cd HealthHub-BackEnd && npm test && npm run build
 cd HealthHub-Project && npm test && npm run build
 ```
 
-A verificação ponta a ponta (22 cenários, S1 a S8, TF01 a TF09, concorrência e desempenho) roda em **banco de teste isolado**, com dados fictícios e a IA simulada: os scripts e o passo a passo estão em `evidencias_tcc/scripts_verificacao/README.md`.
+A verificação ponta a ponta (22 cenários, S1 a S8, TF01 a TF09, concorrência e desempenho) roda em **banco de teste isolado**, com dados fictícios e a IA simulada: os scripts e o passo a passo estão em [`evidencias_tcc/scripts_verificacao/README.md`](evidencias_tcc/scripts_verificacao/README.md).
 
 ## Onde estão os materiais do TCC
 
@@ -214,11 +243,7 @@ HealthHub-BackEnd/          HealthHub-Project/
 
 ## Documentação técnica
 
-O documento completo de Engenharia de Software está na raiz do monorepo:
-
-```
-DOCUMENTO_ENGENHARIA_SOFTWARE.md
-```
+O documento completo de Engenharia de Software está na raiz do monorepo: [`DOCUMENTO_ENGENHARIA_SOFTWARE.md`](DOCUMENTO_ENGENHARIA_SOFTWARE.md).
 
 Contém: requisitos funcionais e não-funcionais, diagramas de arquitetura C4, diagramas de classes, DER conceitual/lógico/físico por subsistema, diagramas de sequência e de estados, especificação completa da API, análise de segurança (STRIDE), débitos técnicos identificados, estratégia de testes e roadmap.
 
@@ -245,3 +270,31 @@ cd HealthHub-BackEnd && npm run migration:revert
 # Build de produção do frontend
 cd HealthHub-Project && npm run build
 ```
+
+---
+
+## Como obter a chave da Groq
+
+A chave só é necessária para o assistente clínico de IA e a transcrição de áudio.
+
+1. Crie uma conta em [console.groq.com](https://console.groq.com).
+2. Abra **API Keys** e crie uma chave.
+3. Cole o valor em `GROQ_API_KEY` no `.env` do backend (`HealthHub-BackEnd/.env`) e reinicie o backend.
+4. A chave é **pessoal**: não a compartilhe e **nunca a commite** (o `.env` já está no `.gitignore`).
+
+Se a conta tiver limite de requisições e ele for excedido, o provedor responde 429. O backend repassa isso com a mensagem "O assistente de IA está com muitas solicitações no momento. Aguarde cerca de um minuto e tente novamente." e a tela a mostra, sem inventar resposta clínica (caso de teste TF08).
+
+## Como o sistema funciona sem IA
+
+Sem `GROQ_API_KEY` o backend sobe normalmente (só avisa no console) e **todo o resto funciona**: login, cadastro de pacientes, esteira de cuidado, classificação de risco, sinais vitais e alertas, chat interno entre usuários, histórico de visitas e exportação em PDF. Só as duas rotas de IA, `POST /patients/:id/chat` (assistente clínico) e `POST /patients/:id/chat/audio` (transcrição), respondem **503** ("Assistente clínico não configurado neste ambiente.").
+
+## Problemas comuns
+
+| Sintoma | Causa e solução |
+|---|---|
+| `npm run seed` termina com "variáveis de ambiente de senha faltando" | Falta alguma de `SEED_MEDICO_SENHA`, `SEED_RECEPCIONISTA_SENHA` ou `SEED_ENFERMEIRO_SENHA` no `HealthHub-BackEnd/.env`. Preencha as três e rode de novo. Se o usuário já existia, o seed não troca a senha já gravada. |
+| `migration:run`, `seed` ou o backend não conectam ao banco, mesmo com `DB_*` preenchidos | A linha `DATABASE_URL` de exemplo do `.env.example` continua ativa e tem prioridade: os campos `DB_*` são ignorados. Apague ou comente a `DATABASE_URL`. |
+| `docker compose up -d` falha porque a porta 5433 está em uso | Outro programa usa a 5433. Troque o lado esquerdo de `"5433:5432"` em `HealthHub-BackEnd/docker-compose.yml` (por exemplo `"5434:5432"`) e use o mesmo número em `DB_PORT` no `.env`. |
+| Chat clínico e áudio respondem 503 | `GROQ_API_KEY` vazia ou ausente. Veja "Como obter a chave da Groq". O resto do sistema não depende dela. |
+| Mudei o `.env` e nada mudou | As variáveis só são lidas quando o backend inicia. Pare o backend (Ctrl+C) e rode `npm run dev` de novo. |
+| A tela abre, mas as chamadas falham com erro de CORS | Fora de produção o CORS só aceita a tela em `http://localhost` nas portas 3000, 5173, 5174, 5175 ou 4173. Abra `http://localhost:5173` (não `127.0.0.1` nem o IP da máquina). Com `NODE_ENV=production` valem só as origens de `ALLOWED_ORIGINS`. |
