@@ -61,18 +61,16 @@ Acesse em: **http://localhost:5173**
 
 ## URL da API
 
-A URL base está definida em `src/services/api.ts` e `src/services/chatService.ts`:
+A URL da API está **fixa em código**, em `http://localhost:3001`, em dois arquivos:
 
-```ts
-baseURL: 'http://localhost:3001'
-```
+- `src/services/api.ts`: `baseURL: 'http://localhost:3001'`
+- `src/services/chatService.ts`: `const BASE_URL = 'http://localhost:3001'`
 
-Para apontar para outro ambiente, altere a constante `BASE_URL` nos dois arquivos — ou, melhor, crie uma variável de ambiente Vite:
+O frontend **não lê** nenhuma variável de ambiente para a URL da API. Para apontar para outro ambiente, troque a constante **nos dois arquivos** e recompile (`npm run build`). O backend também precisa liberar a origem da tela no CORS (veja o README do backend).
+
+Variável de ambiente que o frontend realmente lê (opcional, em `.env.local`):
 
 ```env
-# .env.local
-VITE_API_URL=http://localhost:3001
-
 # Opcional (padrão true): false desliga só os alertas de sinais vitais cujo limiar não tem fonte clínica registrada
 # (fonte: null). Desde a rodada 3 nenhum limiar está nessa condição: hoje a chave não desliga nenhum alerta real. Veja src/config/limiaresSinaisVitais.ts
 VITE_ALERTAS_SEM_FONTE=true
